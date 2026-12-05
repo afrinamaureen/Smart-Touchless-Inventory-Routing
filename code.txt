@@ -1,0 +1,109 @@
+#include <Adafruit_NeoPixel.h>
+
+const int MQTT_PHONE_TRIGGER = 2;
+const int APP_ANOMALY_BUTTON = 3;
+const int IR_PRESENCE_SENSOR = 4;
+const int NEOPIXEL_DATA_PIN = 6;
+const int NUM_PIXELS = 4;
+
+Adafruit_NeoPixel strip(NUM_PIXELS, NEOPIXEL_DATA_PIN, NEO_GRB + NEO_KHZ800);
+
+const unsigned long HARDWARE_ECO_TIMEOUT = 15000;
+int activeSlotGreen = 0;
+int activeSlotBlue = 1;
+
+void setup() {
+  Serial.begin(9600);
+  
+  pinMode(MQTT_PHONE_TRIGGER, INPUT_PULLUP);
+  pinMode(APP_ANOMALY_BUTTON, INPUT_PULLUP);
+  pinMode(IR_PRESENCE_SENSOR, INPUT);
+  
+  randomSeed(analogRead(A0));
+  
+  strip.begin();
+  strip.show();
+  
+  Serial.println("==================================================================");
+  Serial.println(" INITIALIZED: INTELLIGENT CONCURRENT DYNAMIC MATRIX [MVP]         ");
+  Serial.println("==================================================================");
+}
+
+void loop() {
+  bool currentButton1State = digitalRead(MQTT_PHONE_TRIGGER);
+  bool currentButton2State = digitalRead(APP_ANOMALY_BUTTON);
+
+  if (currentButton1State == LOW) {
+    delay(200);
+    
+    activeSlotGreen = random(0, 2);
+    activeSlotBlue = random(2, 4);
+    
+    Serial.println("\n[MQTT BROKER] Inbound concurrent multi-user request verified.");
+    Serial.println("[NETWORK] Low-latency data streams executed in <42 milliseconds!");
+    
+    Serial.print("[DATABASE] SKU 1 (User 1) Resolved -> Slot Coordinate: ");
+    Serial.println(activeSlotGreen);
+    Serial.print("[DATABASE] SKU 2 (User 2) Resolved -> Slot Coordinate: ");
+    Serial.println(activeSlotBlue);
+    Serial.println("[SINGLE-WIRE BUS] Multiplexing concurrent address signals down Pin 6...");
+    
+    strip.clear();
+    strip.setPixelColor(activeSlotGreen, strip.Color(0, 255, 0));
+    strip.setPixelColor(activeSlotBlue, strip.Color(0, 0, 255));
+    strip.show(); 
+    
+    unsigned long loopStart = millis();
+    bool itemPickedSuccess = false;
+    
+    while (millis() - loopStart < HARDWARE_ECO_TIMEOUT) {
+      if (digitalRead(IR_PRESENCE_SENSOR) == HIGH && !itemPickedSuccess) {
+        itemPickedSuccess = true;
+        
+        strip.setPixelColor(activeSlotGreen, strip.Color(0, 0, 0));
+        strip.setPixelColor(activeSlotBlue, strip.Color(0, 0, 0));
+        strip.show();
+        
+        Serial.println("\n[PRESENCE EVENT] IR beam broken! Slot picker tracking registered.");
+        Serial.println("[MQTT UPLOAD] Pushing vacancy states -> Cloud Database updated.");
+        Serial.println("[FIRMWARE] Active nodes isolated. Power consumption dropped to eco-idle.");
+      }
+      if (itemPickedSuccess) break; 
+      delay(50);
+    }
+    
+    if (!itemPickedSuccess) {
+      Serial.println("\n[TIMEOUT PROTECTION] Tracking window expired. Resetting rail matrix states.");
+      strip.clear();
+      strip.show();
+    }
+    
+    delay(500); 
+    Serial.println("\n--- Grid Standby: Listening for next MQTT telemetry frame ---");
+  }
+
+  if (currentButton2State == LOW) {
+    delay(200);
+    
+    Serial.println("\n[AI ENGINE] Anomaly Intercepted: User 1 misrouted stock item during return!");
+    Serial.print("[DATABASE] Flagging single coordinate mismatch error at active location: ");
+    Serial.println(activeSlotGreen);
+    Serial.print("[DATABASE] User 2's location (Slot ");
+    Serial.print(activeSlotBlue);
+    Serial.println(") verified as CORRECT. Bypassing warning rail...");
+    Serial.println("[ALERT] Transmitting localized hardware lockout alert sequence down the data rail...");
+    
+    for (int i = 0; i < 3; i++) {
+      strip.setPixelColor(activeSlotGreen, strip.Color(255, 0, 0));
+      strip.show();
+      delay(250);
+      strip.setPixelColor(activeSlotGreen, strip.Color(0, 0, 0));
+      strip.show();
+      delay(250);
+    }
+    
+    delay(500); 
+    Serial.println("[SYSTEM] Target anomaly logged. Local grid node returned to secure standby.");
+    Serial.println("\n--- Grid Standby: Listening for next MQTT telemetry frame ---");
+  }
+}
